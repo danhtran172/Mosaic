@@ -94,44 +94,41 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .nav .btn { color: var(--on-accent); }
 @media (max-width: 760px) { .nav a:not(.btn) { display: none; } }
 
-/* Hero */
-.hero { padding-block: clamp(48px, 8vw, 96px) 0; }
-.hero-head { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 40px; align-items: end; }
-.hero h1 {
-  font-size: clamp(3rem, 7.4vw, 6.4rem); font-weight: 700; font-stretch: 75%;
-  line-height: .92; letter-spacing: -.025em; font-variation-settings: "opsz" 96;
+/* Intro: what a reviewer needs in the first screen */
+.intro { padding-block: clamp(40px, 6vw, 72px) clamp(36px, 5vw, 56px); }
+.intro-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 64px); align-items: start; }
+.intro-main { display: grid; gap: 22px; align-content: start; }
+.intro h1 {
+  font-size: clamp(2.5rem, 5.2vw, 4.6rem); font-weight: 700; font-stretch: 75%;
+  line-height: .95; letter-spacing: -.02em; font-variation-settings: "opsz" 96;
 }
-.hero h1 em { font-style: normal; color: var(--accent); }
-.hero-side { display: grid; gap: 22px; padding-bottom: 8px; }
-.hero-side .lede { font-size: 18.5px; color: var(--ink); opacity: .82; }
+.intro h1 em { font-style: normal; color: var(--accent); display: block; }
+.intro .lede { font-size: 18px; color: var(--ink); opacity: .84; }
 .cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .fine { font-size: 14px; color: var(--muted); }
-@media (max-width: 860px) { .hero-head { grid-template-columns: 1fr; gap: 24px; } }
+.glance { margin: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper-2); overflow: hidden; }
+.glance > div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 14px; padding: 14px 18px; }
+.glance > div + div { border-top: 1px solid var(--line); }
+.glance dt { font-family: var(--f-mono); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding-top: 3px; }
+.glance dd { margin: 0; font-size: 15.5px; line-height: 1.45; }
+@media (max-width: 900px) { .intro-grid { grid-template-columns: 1fr; } }
+@media (max-width: 420px) { .glance > div { grid-template-columns: 1fr; gap: 2px; } }
+.brand .by { font-family: var(--f-body); font-weight: 500; font-size: 14px; color: var(--muted); font-stretch: 100%; margin-left: 2px; }
+@media (max-width: 520px) { .brand .by { display: none; } }
 
-/* Screenshot frames */
-.frame { margin: 0; display: grid; gap: 10px; min-width: 0; }
-.frame .shot {
-  background: var(--frame); border-radius: var(--radius); overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
-  box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 6%, transparent), 0 24px 60px -28px color-mix(in srgb, var(--ink) 45%, transparent);
-}
-.frame .shot img { width: 100%; height: auto; aspect-ratio: 1440 / 900; }
-.frame figcaption { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; color: var(--muted); }
-.frame figcaption b { font-weight: 500; color: var(--ink); }
-.hero .frame { margin-top: clamp(40px, 6vw, 64px); }
+/* Demo band directly under the intro */
+.demo { padding-block: clamp(36px, 5vw, 56px); }
+.demo-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px 40px; align-items: baseline; margin-bottom: 18px; }
+.demo-head h2 { font-size: clamp(1.8rem, 3.2vw, 2.5rem); }
+.demo-head .lede { font-size: 16px; }
+@media (max-width: 760px) { .demo-head { grid-template-columns: 1fr; } }
+.wall-foot { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; margin-top: 16px; }
+.wall-foot .note { margin: 0; }
+.lead-shot { margin-bottom: clamp(56px, 8vw, 96px); }
+.links { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.links li { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+.links a { font-weight: 600; overflow-wrap: anywhere; }
 
-/* Facts strip */
-.facts { border-block: 1px solid var(--line); margin-top: clamp(48px, 7vw, 80px); }
-.facts ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.facts li { padding: 22px 20px 22px 0; display: grid; gap: 4px; }
-.facts li + li { padding-left: 20px; border-left: 1px solid var(--line); }
-.facts strong { font-family: var(--f-display); font-stretch: 85%; font-size: 1.2rem; font-weight: 650; line-height: 1.2; }
-.facts span { font-size: 14.5px; color: var(--muted); }
-@media (max-width: 860px) {
-  .facts ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .facts li:nth-child(3) { padding-left: 0; border-left: 0; }
-  .facts li:nth-child(n+3) { border-top: 1px solid var(--line); }
-}
 
 /* Sections */
 .section { padding-block: clamp(72px, 10vw, 120px); }
@@ -157,8 +154,6 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 
 
 /* Live wall */
-.wall-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: end; margin-bottom: 28px; }
-@media (max-width: 860px) { .wall-head { grid-template-columns: 1fr; } }
 .controls { display: flex; flex-wrap: wrap; gap: 18px 28px; align-items: center; padding: 14px 0; border-block: 1px solid var(--line); margin-bottom: 16px; }
 .control { display: flex; align-items: center; gap: 10px; }
 .control input[type=range] { width: 160px; accent-color: var(--accent); }
@@ -217,8 +212,6 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 
 /* Get it */
 .get { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 80px); align-items: start; }
-.maker { padding-top: 6px; display: grid; gap: 10px; max-width: 54ch; }
-.maker p { color: var(--muted); }
 
 @media (max-width: 860px) { .get { grid-template-columns: 1fr; } }
 
@@ -231,48 +224,57 @@ footer p { max-width: 110ch; }
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#top"><img src="assets/mosaic-logo.svg" alt="" width="28" height="28">Mosaic</a>
+    <a class="brand" href="#top"><img src="assets/mosaic-logo.svg" alt="" width="28" height="28">Mosaic<span class="by">by Danh Tran</span></a>
     <nav class="nav" aria-label="Sections">
-      <a href="#features">Features</a>
-      <a href="#wall">Try the wall</a>
-      <a href="#how">How it works</a>
-      <a class="btn solid small" href="#get">Download</a>
+      <a href="#wall">Live demo</a>
+      <a href="#features">The app</a>
+      <a href="#how">Engineering</a>
+      <a class="btn solid small" href="https://github.com/danhtran172/Mosaic" target="_blank" rel="noopener">GitHub</a>
     </nav>
   </div>
 </header>
 
 <main id="top">
-  <section class="hero">
-    <div class="wrap">
-      <div class="hero-head">
-        <div>
-          <p class="label" style="margin-bottom:20px">Mosaic 1.2.3 · Windows 10 and 11</p>
-          <h1>A calm home for every <em>image</em> you keep.</h1>
-        </div>
-        <div class="hero-side">
-          <p class="lede">Mosaic gathers photos, videos and design references from the folders you already have into one fast wall. Tag them your way, find them by colour, and keep every file exactly where it is.</p>
-          <div class="cta">
-            <a class="btn solid" href="#get">Download for Windows</a>
-            <a class="btn" href="#wall">Try the wall</a>
-          </div>
-          <p class="fine">Works offline. No account needed.</p>
+  <section class="intro">
+    <div class="wrap intro-grid">
+      <div class="intro-main">
+        <p class="label">Project · Windows desktop app · shipped</p>
+        <h1>Mosaic, a photo library for Windows. <em>Designed and built solo.</em></h1>
+        <p class="lede">Mosaic turns the folders people already have into one fast, searchable wall of photos and videos. I built all of it: the interface, the Electron desktop process, the thumbnail pipeline and a browser extension.</p>
+        <div class="cta">
+          <a class="btn solid" href="https://github.com/danhtran172/Mosaic" target="_blank" rel="noopener">View source on GitHub</a>
+          <a class="btn" href="https://github.com/danhtran172/Mosaic/releases/latest" target="_blank" rel="noopener">Download v1.2.3</a>
         </div>
       </div>
-
-      <figure class="frame">
-        <div class="shot"><img src="assets/screens/all-media-dark.webp" width="1440" height="900" alt="Mosaic showing 73 landscape photos in a justified wall, with Galleries for Mountains, Ocean and Coast, Forests, Deserts, Cities and Wildlife in the sidebar."></div>
-        <figcaption class="mono"><span><b>All media</b> · 73 items · justified layout</span><span>Dark theme, green accent</span></figcaption>
-      </figure>
+      <dl class="glance" aria-label="At a glance">
+        <div><dt>Role</dt><dd>Solo. Product design, UI, desktop app, browser extension</dd></div>
+        <div><dt>Stack</dt><dd>Electron 32, React 19, TypeScript, Vite, Tailwind CSS 4, ffmpeg, ExifTool</dd></div>
+        <div><dt>Size</dt><dd>About 17k lines: 12.9k interface, 4.4k desktop process, 0.8k extension</dd></div>
+        <div><dt>Shipped</dt><dd>v1.2.3 Windows installer with auto-updates, English and Vietnamese</dd></div>
+        <div><dt>Hard parts</dt><dd>Virtualised justified grid, prioritised thumbnail queue, file identity stored in XMP</dd></div>
+      </dl>
     </div>
+  </section>
 
-    <div class="facts">
-      <div class="wrap">
-        <ul>
-          <li><strong>Your folders stay put</strong><span>Mosaic reads them in place. Nothing is imported or copied.</span></li>
-          <li><strong>30 file types</strong><span>JPG to AVIF, MP4 to WebM, plus RAW, HEIC, TIFF and PSD previews.</span></li>
-          <li><strong>Private by default</strong><span>No account, no cloud. Lock Galleries or the whole app.</span></li>
-          <li><strong>English and Tiếng Việt</strong><span>Every screen in both languages, switchable at any time.</span></li>
-        </ul>
+  <section class="demo band" id="wall">
+    <div class="wrap">
+      <div class="demo-head">
+        <h2>Try the wall.</h2>
+        <p class="lede">The same equal-height row packing Mosaic uses, running here on the sample library from the screenshots. Drag the row height or filter by colour and shape.</p>
+      </div>
+      <div class="controls" role="group" aria-label="Wall controls">
+        <label class="control" for="rowH"><span class="label">Row height</span>
+          <input id="rowH" type="range" min="110" max="320" step="10" value="170">
+          <span class="mono" id="rowHv" style="min-width:52px;white-space:nowrap">170 px</span>
+        </label>
+        <div class="control"><span class="label">Colour</span><div class="swatches" id="swatches"></div></div>
+        <div class="control"><span class="label">Shape</span><div class="seg" id="shapes"></div></div>
+        <span class="mono count" id="count" aria-live="polite"></span>
+      </div>
+      <div class="wall" id="wallGrid"></div>
+      <div class="wall-foot">
+        <button type="button" class="btn small" id="more" aria-expanded="false">Show all photos</button>
+        <p class="note">Hover a photo for its file name and size. Colours are measured from each photo's pixels, the way Mosaic indexes thumbnails.</p>
       </div>
     </div>
   </section>
@@ -280,10 +282,15 @@ footer p { max-width: 110ch; }
   <section class="section" id="features">
     <div class="wrap">
       <div class="section-head">
-        <p class="label">Features</p>
-        <h2>Built for people who collect pictures.</h2>
-        <p class="lede">Photographers sorting a season of shoots, designers keeping a reference wall, anyone with a Pictures folder that grew too big to browse in Explorer.</p>
+        <p class="label">Inside the app</p>
+        <h2>What Mosaic does.</h2>
+        <p class="lede">Screenshots of Mosaic 1.2.3 running a sample library of 73 photos and videos.</p>
       </div>
+
+      <figure class="frame lead-shot">
+        <div class="shot"><img src="assets/screens/all-media-dark.webp" width="1440" height="900" loading="lazy" alt="Mosaic showing 73 landscape photos in a justified wall, with Galleries for Mountains, Ocean and Coast, Forests, Deserts, Cities and Wildlife in the sidebar."></div>
+        <figcaption class="mono"><span><b>All media</b> · 73 items · justified layout</span><span>Dark theme</span></figcaption>
+      </figure>
 
       <div class="features">
         <article class="feature">
@@ -354,33 +361,10 @@ footer p { max-width: 110ch; }
     </div>
   </section>
 
-  <section class="section band" id="wall">
-    <div class="wrap">
-      <div class="wall-head">
-        <div class="section-head" style="margin:0">
-          <p class="label">Live demo</p>
-          <h2>Try the wall.</h2>
-          <p class="lede">This is the same equal-height row packing Mosaic uses, running in your browser on the sample library from the screenshots. Change the row height, or filter by colour and shape.</p>
-        </div>
-      </div>
-      <div class="controls" role="group" aria-label="Wall controls">
-        <label class="control" for="rowH"><span class="label">Row height</span>
-          <input id="rowH" type="range" min="110" max="320" step="10" value="190">
-          <span class="mono" id="rowHv" style="min-width:52px;white-space:nowrap">190 px</span>
-        </label>
-        <div class="control"><span class="label">Colour</span><div class="swatches" id="swatches"></div></div>
-        <div class="control"><span class="label">Shape</span><div class="seg" id="shapes"></div></div>
-        <span class="mono count" id="count" aria-live="polite"></span>
-      </div>
-      <div class="wall" id="wallGrid"></div>
-      <p class="note">Hover a photo to see its file name and size. Colours are measured from each photo's pixels, the way Mosaic indexes its thumbnails.</p>
-    </div>
-  </section>
-
-  <section class="section" id="how">
+    <section class="section" id="how">
     <div class="wrap">
       <div class="section-head">
-        <p class="label">How it works</p>
+        <p class="label">Engineering</p>
         <h2>How it stays fast.</h2>
         <p class="lede">Mosaic is an Electron app with a React 19 interface. It never imports or copies your files, so everything below exists to make a folder of thousands of images open and scroll without waiting. This is the path a new photo takes, from the moment it lands in a watched folder.</p>
       </div>
@@ -405,21 +389,18 @@ footer p { max-width: 110ch; }
     </div>
   </section>
 
-  <section class="section band" id="get">
+  <section class="section band" id="contact">
     <div class="wrap get">
       <div class="section-head" style="margin:0">
-        <p class="label">Get Mosaic</p>
-        <h2>Bring your pictures home.</h2>
-        <div class="cta" style="margin-top:8px">
-          <a class="btn solid" href="https://github.com/danhtran172/Mosaic/releases/latest" target="_blank" rel="noopener">Download for Windows</a>
-          <span class="fine">64-bit installer · updates itself</span>
-        </div>
+        <p class="label">About</p>
+        <h2>Happy to walk through the code.</h2>
+        <p class="lede">I'm Danh Tran. Mosaic is my own product, built and shipped end to end. Ask me about any decision on this page, from the row-packing maths to the thumbnail cache.</p>
       </div>
-      <div class="maker">
-        <p class="label">Who makes it</p>
-        <p>Mosaic is designed and built by Danh Tran, start to finish: the interface, the desktop app and the browser extension.</p>
-        <p><a href="https://github.com/danhtran172" target="_blank" rel="noopener">github.com/danhtran172</a></p>
-      </div>
+      <ul class="links">
+        <li><span class="label">Source</span><a href="https://github.com/danhtran172/Mosaic" target="_blank" rel="noopener">github.com/danhtran172/Mosaic</a></li>
+        <li><span class="label">Profile</span><a href="https://github.com/danhtran172" target="_blank" rel="noopener">github.com/danhtran172</a></li>
+        <li><span class="label">Installer</span><a href="https://github.com/danhtran172/Mosaic/releases/latest" target="_blank" rel="noopener">Latest release for Windows</a></li>
+      </ul>
     </div>
   </section>
 </main>
@@ -447,7 +428,8 @@ footer p { max-width: 110ch; }
     { key: "portrait", label: "Portrait", test: r => r < 0.9 },
     { key: "square", label: "Square", test: r => r >= 0.9 && r <= 1.1 },
   ];
-  const state = { h: 190, colour: "all", shape: "all" };
+  const state = { h: 170, colour: "all", shape: "all", all: false };
+  const PREVIEW_ROWS = 3;
   const grid = document.getElementById("wallGrid");
   const GAP = 6;
 
@@ -505,8 +487,13 @@ footer p { max-width: 110ch; }
       }
     }
     if (row.length) rows.push({ items: row, h: target });
+    const shown = state.all ? rows : rows.slice(0, PREVIEW_ROWS);
+    const more = document.getElementById("more");
+    more.hidden = rows.length <= PREVIEW_ROWS;
+    more.textContent = state.all ? "Show fewer" : "Show all " + list.length + " photos";
+    more.setAttribute("aria-expanded", String(state.all));
     const frag = document.createDocumentFragment();
-    for (const r of rows) {
+    for (const r of shown) {
       const el = document.createElement("div");
       el.className = "row"; el.style.height = r.h.toFixed(2) + "px";
       for (const p of r.items) {
@@ -525,6 +512,7 @@ footer p { max-width: 110ch; }
     document.getElementById("count").textContent = list.length + " of " + PHOTOS.length + " photos · " + rows.length + " rows";
   }
 
+  document.getElementById("more").addEventListener("click", () => { state.all = !state.all; layout(); });
   const range = document.getElementById("rowH");
   range.addEventListener("input", () => {
     state.h = +range.value;
