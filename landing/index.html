@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mosaic for Windows</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Mosaic is a private visual library for Windows. It gathers photos, videos and references from your folders into one fast, searchable wall.">
+<link rel="icon" type="image/svg+xml" href="assets/mosaic-logo.svg">
+<link rel="alternate icon" type="image/png" href="assets/app-icon.png">
+<link rel="apple-touch-icon" href="assets/app-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Hanken+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a contact sheet. Each screenshot is a "frame" with a mono caption like a film-strip label;
+   the live justified wall is the one loud moment, everything around it stays quiet. */
+:root {
+  --paper: #f2f4f8;       /* cool morning haze */
+  --paper-2: #e7ecf3;     /* a shade deeper, for bands */
+  --ink: #131a26;         /* deep-water ink */
+  --muted: #546072;
+  --line: #d2d9e4;
+  --accent: #2456c4;      /* fjord blue, the page's main colour */
+  --amber: #c27a18;       /* golden hour, used for tiny signals only */
+  --frame: #0e131b;       /* backing behind screenshots */
+  --on-accent: #f5f8fd;
+  --f-display: "Bricolage Grotesque", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --f-body: "Hanken Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --wrap: 1180px;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0f141c; --paper-2: #141b25; --ink: #e3e9f2; --muted: #95a1b4; --line: #253042;
+    --accent: #7eaaf6; --amber: #e9ac55; --frame: #070a10; --on-accent: #0a1222; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0f141c; --paper-2: #141b25; --ink: #e3e9f2; --muted: #95a1b4; --line: #253042;
+  --accent: #7eaaf6; --amber: #e9ac55; --frame: #070a10; --on-accent: #0a1222; color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font: 400 17px/1.6 var(--f-body);
+  -webkit-font-smoothing: antialiased;
+}
+img { max-width: 100%; display: block; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+.wrap {
+  max-width: var(--wrap); margin-inline: auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+.mono { font-family: var(--f-mono); font-size: 12.5px; letter-spacing: .02em; }
+.label { font-family: var(--f-mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+h1, h2, h3 { font-family: var(--f-display); margin: 0; text-wrap: balance; }
+h2 { font-size: clamp(2rem, 4.2vw, 3.3rem); font-weight: 700; font-stretch: 78%; line-height: 1; letter-spacing: -.015em; font-variation-settings: "opsz" 96; }
+h3 { font-size: 1.45rem; font-weight: 650; font-stretch: 88%; line-height: 1.15; letter-spacing: -.005em; }
+p { margin: 0; }
+.lede { color: var(--muted); max-width: 60ch; }
+
+/* Header */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); }
+.top {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter: saturate(1.2) blur(10px); -webkit-backdrop-filter: saturate(1.2) blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+.top .wrap { display: flex; align-items: center; gap: 24px; height: 60px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-family: var(--f-display); font-weight: 700; font-size: 1.25rem; font-stretch: 85%; }
+.brand img { width: 28px; height: 28px; }
+.nav { display: flex; gap: 22px; margin-left: auto; align-items: center; }
+.nav a { text-decoration: none; font-size: 15px; color: var(--muted); }
+.nav a:hover { color: var(--ink); }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; text-decoration: none; cursor: pointer;
+  font: 600 15px/1 var(--f-body); padding: 12px 18px; border-radius: 999px;
+  border: 1px solid var(--ink); background: transparent; color: var(--ink);
+  transition: background .15s, color .15s, border-color .15s;
+}
+.btn:hover { background: var(--ink); color: var(--paper); }
+.btn.solid { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.solid:hover { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.btn.small { padding: 8px 14px; font-size: 14px; }
+.nav .btn { color: var(--on-accent); }
+@media (max-width: 760px) { .nav a:not(.btn) { display: none; } }
+
+/* Hero */
+.hero { padding-block: clamp(48px, 8vw, 96px) 0; }
+.hero-head { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 40px; align-items: end; }
+.hero h1 {
+  font-size: clamp(3rem, 7.4vw, 6.4rem); font-weight: 700; font-stretch: 75%;
+  line-height: .92; letter-spacing: -.025em; font-variation-settings: "opsz" 96;
+}
+.hero h1 em { font-style: normal; color: var(--accent); }
+.hero-side { display: grid; gap: 22px; padding-bottom: 8px; }
+.hero-side .lede { font-size: 18.5px; color: var(--ink); opacity: .82; }
+.cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.fine { font-size: 14px; color: var(--muted); }
+@media (max-width: 860px) { .hero-head { grid-template-columns: 1fr; gap: 24px; } }
+
+/* Screenshot frames */
+.frame { margin: 0; display: grid; gap: 10px; min-width: 0; }
+.frame .shot {
+  background: var(--frame); border-radius: var(--radius); overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 6%, transparent), 0 24px 60px -28px color-mix(in srgb, var(--ink) 45%, transparent);
+}
+.frame .shot img { width: 100%; height: auto; aspect-ratio: 1440 / 900; }
+.frame figcaption { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; color: var(--muted); }
+.frame figcaption b { font-weight: 500; color: var(--ink); }
+.hero .frame { margin-top: clamp(40px, 6vw, 64px); }
+
+/* Facts strip */
+.facts { border-block: 1px solid var(--line); margin-top: clamp(48px, 7vw, 80px); }
+.facts ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.facts li { padding: 22px 20px 22px 0; display: grid; gap: 4px; }
+.facts li + li { padding-left: 20px; border-left: 1px solid var(--line); }
+.facts strong { font-family: var(--f-display); font-stretch: 85%; font-size: 1.2rem; font-weight: 650; line-height: 1.2; }
+.facts span { font-size: 14.5px; color: var(--muted); }
+@media (max-width: 860px) {
+  .facts ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .facts li:nth-child(3) { padding-left: 0; border-left: 0; }
+  .facts li:nth-child(n+3) { border-top: 1px solid var(--line); }
+}
+
+/* Sections */
+.section { padding-block: clamp(72px, 10vw, 120px); }
+.section-head { display: grid; gap: 16px; margin-bottom: clamp(40px, 6vw, 64px); }
+.band { background: var(--paper-2); border-block: 1px solid var(--line); }
+
+/* Feature rows */
+.features { display: grid; gap: clamp(64px, 9vw, 112px); }
+.feature { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: clamp(28px, 5vw, 64px); align-items: center; }
+.feature.flip { grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); }
+.feature.flip .copy { order: 2; }
+.copy { display: grid; gap: 16px; align-content: start; min-width: 0; }
+.copy p { color: var(--muted); }
+.ticks { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 8px; font-size: 15.5px; }
+.ticks li { display: grid; grid-template-columns: 14px 1fr; gap: 10px; align-items: baseline; }
+.ticks li::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--accent); transform: translateY(-1px); }
+@media (max-width: 860px) {
+  .feature, .feature.flip { grid-template-columns: 1fr; }
+  .feature.flip .copy { order: 0; }
+}
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 600px) { .pair { grid-template-columns: 1fr; } }
+
+
+/* Live wall */
+.wall-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: end; margin-bottom: 28px; }
+@media (max-width: 860px) { .wall-head { grid-template-columns: 1fr; } }
+.controls { display: flex; flex-wrap: wrap; gap: 18px 28px; align-items: center; padding: 14px 0; border-block: 1px solid var(--line); margin-bottom: 16px; }
+.control { display: flex; align-items: center; gap: 10px; }
+.control input[type=range] { width: 160px; accent-color: var(--accent); }
+.swatches, .seg { display: flex; gap: 6px; flex-wrap: wrap; }
+.sw {
+  width: 26px; height: 26px; border-radius: 50%; cursor: pointer; padding: 0;
+  border: 2px solid var(--paper); box-shadow: 0 0 0 1px var(--line);
+  transition: transform .12s, box-shadow .12s;
+}
+.sw:hover { transform: scale(1.1); }
+.sw[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); }
+.sw.all { background: conic-gradient(#d9534f, #e8a33d, #e6d25a, #5fae6e, #3aa6a0, #3d7fd9, #8e5fd3, #d9534f); }
+.seg button {
+  font: 500 13.5px/1 var(--f-body); padding: 7px 12px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--line); background: transparent; color: var(--muted);
+}
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.count { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
+.wall { display: grid; gap: 6px; min-height: 200px; }
+.row { display: flex; gap: 6px; }
+.tile {
+  position: relative; margin: 0; flex: none; border-radius: 6px; overflow: hidden;
+  background: var(--tone, var(--line));
+}
+.tile img { width: 100%; height: 100%; object-fit: cover; }
+.tile figcaption {
+  position: absolute; inset: auto 0 0 0; padding: 18px 10px 8px; color: #fff;
+  font: 500 11.5px/1.3 var(--f-mono); letter-spacing: .02em;
+  background: linear-gradient(transparent, rgba(0,0,0,.62));
+  opacity: 0; transition: opacity .15s;
+  display: flex; justify-content: space-between; gap: 8px;
+}
+.tile:hover figcaption, .tile:focus-visible figcaption { opacity: 1; }
+.tile:focus-visible { outline-offset: 2px; }
+.empty { padding: 48px 0; color: var(--muted); }
+.note { margin-top: 14px; color: var(--muted); font-size: 14.5px; }
+
+/* Under the hood */
+.pipeline { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--paper); }
+.pipeline li { padding: 22px 20px 24px; display: grid; gap: 10px; align-content: start; position: relative; min-width: 0; }
+.pipeline li + li { border-left: 1px solid var(--line); }
+.pipeline .n { font-family: var(--f-mono); font-size: 12px; color: var(--amber); }
+.pipeline h3 { font-size: 1.25rem; }
+.pipeline p { font-size: 14.5px; color: var(--muted); }
+.pipeline .k { font-family: var(--f-mono); font-size: 12px; color: var(--ink); background: color-mix(in srgb, var(--accent) 12%, transparent); padding: 1px 5px; border-radius: 4px; white-space: nowrap; }
+@media (max-width: 980px) {
+  .pipeline { grid-template-columns: 1fr; }
+  .pipeline li + li { border-left: 0; border-top: 1px solid var(--line); }
+}
+.notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-top: 56px; }
+.notes > div { border-top: 2px solid var(--ink); padding-top: 16px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.notes p { color: var(--muted); font-size: 15.5px; }
+@media (max-width: 860px) { .notes { grid-template-columns: 1fr; gap: 28px; } }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.chips span { font: 500 13px/1 var(--f-mono); padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); }
+
+/* Get it */
+.get { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 80px); align-items: start; }
+.maker { padding-top: 6px; display: grid; gap: 10px; max-width: 54ch; }
+.maker p { color: var(--muted); }
+
+@media (max-width: 860px) { .get { grid-template-columns: 1fr; } }
+
+footer { border-top: 1px solid var(--line); padding-block: 36px 48px; color: var(--muted); font-size: 13.5px; }
+footer .wrap { display: grid; gap: 14px; }
+footer p { max-width: 110ch; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="assets/mosaic-logo.svg" alt="" width="28" height="28">Mosaic</a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#features">Features</a>
+      <a href="#wall">Try the wall</a>
+      <a href="#how">How it works</a>
+      <a class="btn solid small" href="#get">Download</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-head">
+        <div>
+          <p class="label" style="margin-bottom:20px">Mosaic 1.2.3 · Windows 10 and 11</p>
+          <h1>A calm home for every <em>image</em> you keep.</h1>
+        </div>
+        <div class="hero-side">
+          <p class="lede">Mosaic gathers photos, videos and design references from the folders you already have into one fast wall. Tag them your way, find them by colour, and keep every file exactly where it is.</p>
+          <div class="cta">
+            <a class="btn solid" href="#get">Download for Windows</a>
+            <a class="btn" href="#wall">Try the wall</a>
+          </div>
+          <p class="fine">Works offline. No account needed.</p>
+        </div>
+      </div>
+
+      <figure class="frame">
+        <div class="shot"><img src="assets/screens/all-media-dark.webp" width="1440" height="900" alt="Mosaic showing 73 landscape photos in a justified wall, with Galleries for Mountains, Ocean and Coast, Forests, Deserts, Cities and Wildlife in the sidebar."></div>
+        <figcaption class="mono"><span><b>All media</b> · 73 items · justified layout</span><span>Dark theme, green accent</span></figcaption>
+      </figure>
+    </div>
+
+    <div class="facts">
+      <div class="wrap">
+        <ul>
+          <li><strong>Your folders stay put</strong><span>Mosaic reads them in place. Nothing is imported or copied.</span></li>
+          <li><strong>30 file types</strong><span>JPG to AVIF, MP4 to WebM, plus RAW, HEIC, TIFF and PSD previews.</span></li>
+          <li><strong>Private by default</strong><span>No account, no cloud. Lock Galleries or the whole app.</span></li>
+          <li><strong>English and Tiếng Việt</strong><span>Every screen in both languages, switchable at any time.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="features">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="label">Features</p>
+        <h2>Built for people who collect pictures.</h2>
+        <p class="lede">Photographers sorting a season of shoots, designers keeping a reference wall, anyone with a Pictures folder that grew too big to browse in Explorer.</p>
+      </div>
+
+      <div class="features">
+        <article class="feature">
+          <div class="copy">
+            <h3>Galleries that point at real folders</h3>
+            <p>A Gallery is a view over one or more folders on your disk. Mosaic watches them and picks up new files as they arrive, so the library is always current.</p>
+            <ul class="ticks">
+              <li>Group Galleries together, like Nature here holding four</li>
+              <li>Give each a cover, a description and a password</li>
+              <li>The Inspector shows size, ratio, palette and tags</li>
+            </ul>
+          </div>
+          <figure class="frame">
+            <div class="shot"><img src="assets/screens/gallery-inspector.webp" width="1440" height="900" loading="lazy" alt="The Mountains gallery with the Inspector open on Fjord Overlook.jpg, showing its colour palette, dimensions and Mood, Season and Location tags."></div>
+            <figcaption class="mono"><span><b>Mountains</b> · Inspector</span><span>Fjord Overlook.jpg · 1600 × 1067</span></figcaption>
+          </figure>
+        </article>
+
+        <article class="feature flip">
+          <div class="copy">
+            <h3>Find a picture by what it looks like</h3>
+            <p>Pick a colour and Mosaic shows every image whose palette is close to it. A slider runs from exact to broad. Then narrow by shape, minimum size, file format or any tag.</p>
+            <ul class="ticks">
+              <li>Landscape, portrait, square and panorama</li>
+              <li>At least 1080, 1920 or 4K on the long edge</li>
+              <li>Invert any filter to see what is left over</li>
+            </ul>
+          </div>
+          <figure class="frame">
+            <div class="shot"><img src="assets/screens/filter-blue.webp" width="1440" height="900" loading="lazy" alt="The Filters panel open with a blue colour selected at broad tolerance, narrowing All media to 17 blue-toned photos."></div>
+            <figcaption class="mono"><span><b>All media</b> · colour filter</span><span>Blue, broad · 17 of 73</span></figcaption>
+          </figure>
+        </article>
+
+        <article class="feature">
+          <div class="copy">
+            <h3>Tags that fit how you think</h3>
+            <p>Make your own property groups, such as Mood, Season or Location, and tag many images at once. Group the wall by any of them, nested in the order you choose.</p>
+            <ul class="ticks">
+              <li>A Gallery can tag everything dropped into it</li>
+              <li>Tags stay with a file when you move or rename it</li>
+              <li>Favourites, notes and manual drag-to-order</li>
+            </ul>
+          </div>
+          <figure class="frame">
+            <div class="shot"><img src="assets/screens/groupby-mood.webp" width="1440" height="900" loading="lazy" alt="All media grouped by the Mood property, with Calm and Misty sections."></div>
+            <figcaption class="mono"><span><b>All media</b> · grouped by Mood</span><span>Calm, Misty, Dramatic…</span></figcaption>
+          </figure>
+        </article>
+
+        <article class="feature flip">
+          <div class="copy">
+            <h3>Look closer, in light or dark</h3>
+            <p>Open any image full-window, step through with the arrow keys, zoom up to 8× or pick a colour from the photo. Switch the whole app between light and dark, in five accent colours.</p>
+          </div>
+          <div class="pair">
+            <figure class="frame">
+              <div class="shot"><img src="assets/screens/lightbox.webp" width="1440" height="900" loading="lazy" alt="The lightbox showing Aurora Over Spruce.jpg, image 7 of 13 in Forests, with zoom, 1:1 and colour picker controls."></div>
+              <figcaption class="mono"><span><b>Forests</b> · lightbox</span></figcaption>
+            </figure>
+            <figure class="frame">
+              <div class="shot"><img src="assets/screens/ocean-light.webp" width="1440" height="900" loading="lazy" alt="The Ocean and Coast gallery in the light theme with a blue accent."></div>
+              <figcaption class="mono"><span><b>Ocean &amp; Coast</b> · light, blue</span></figcaption>
+            </figure>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section band" id="wall">
+    <div class="wrap">
+      <div class="wall-head">
+        <div class="section-head" style="margin:0">
+          <p class="label">Live demo</p>
+          <h2>Try the wall.</h2>
+          <p class="lede">This is the same equal-height row packing Mosaic uses, running in your browser on the sample library from the screenshots. Change the row height, or filter by colour and shape.</p>
+        </div>
+      </div>
+      <div class="controls" role="group" aria-label="Wall controls">
+        <label class="control" for="rowH"><span class="label">Row height</span>
+          <input id="rowH" type="range" min="110" max="320" step="10" value="190">
+          <span class="mono" id="rowHv" style="min-width:52px;white-space:nowrap">190 px</span>
+        </label>
+        <div class="control"><span class="label">Colour</span><div class="swatches" id="swatches"></div></div>
+        <div class="control"><span class="label">Shape</span><div class="seg" id="shapes"></div></div>
+        <span class="mono count" id="count" aria-live="polite"></span>
+      </div>
+      <div class="wall" id="wallGrid"></div>
+      <p class="note">Hover a photo to see its file name and size. Colours are measured from each photo's pixels, the way Mosaic indexes its thumbnails.</p>
+    </div>
+  </section>
+
+  <section class="section" id="how">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="label">How it works</p>
+        <h2>How it stays fast.</h2>
+        <p class="lede">Mosaic is an Electron app with a React 19 interface. It never imports or copies your files, so everything below exists to make a folder of thousands of images open and scroll without waiting. This is the path a new photo takes, from the moment it lands in a watched folder.</p>
+      </div>
+
+      <ol class="pipeline">
+        <li><span class="n">1 · watch</span><h3>Notice the file</h3><p>Recursive folder watchers with a <span class="k">450 ms</span> debounce. A drive that goes offline keeps its catalogue instead of emptying the Gallery.</p></li>
+        <li><span class="n">2 · identify</span><h3>Give it an identity</h3><p>ExifTool writes a UUID into the file's <span class="k">XMP</span>, so tags and notes follow it through moves and renames. RAW files are never written to.</p></li>
+        <li><span class="n">3 · queue</span><h3>Schedule a thumbnail</h3><p>One queue per profile, ordered by distance from what is on screen. <span class="k">3–8</span> workers by CPU count; ffmpeg grabs video frames, RAW and HEIC use embedded previews.</p></li>
+        <li><span class="n">4 · cache</span><h3>Keep it on disk</h3><p>Variants at <span class="k">160 / 320 / 512</span> px plus 2048 px for the lightbox, in a <span class="k">2 GB</span> LRU cache. The colour palette is indexed in the same pass.</p></li>
+        <li><span class="n">5 · draw</span><h3>Paint only what shows</h3><p>Virtualised rows found by binary search, a 600 px look-ahead, and decoded images held to a <span class="k">256–768 MB</span> memory budget.</p></li>
+      </ol>
+
+      <div class="notes">
+        <div><h3>Browser extension</h3><p>A Manifest V3 extension talks to a native messaging host registered per user, so saving works with the app closed and lands in the right profile.</p></div>
+        <div><h3>Shipping</h3><p>An NSIS installer, automatic updates from GitHub Releases, separate profiles with their own libraries, and every string in English and Vietnamese.</p></div>
+        <div><h3>Built with</h3>
+          <div class="chips">
+            <span>Electron 32</span><span>React 19</span><span>TypeScript</span><span>Vite</span><span>Tailwind CSS 4</span><span>TanStack Router</span><span>Radix UI</span><span>ffmpeg</span><span>ExifTool</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section band" id="get">
+    <div class="wrap get">
+      <div class="section-head" style="margin:0">
+        <p class="label">Get Mosaic</p>
+        <h2>Bring your pictures home.</h2>
+        <div class="cta" style="margin-top:8px">
+          <a class="btn solid" href="https://github.com/danhtran172/Mosaic/releases/latest" target="_blank" rel="noopener">Download for Windows</a>
+          <span class="fine">64-bit installer · updates itself</span>
+        </div>
+      </div>
+      <div class="maker">
+        <p class="label">Who makes it</p>
+        <p>Mosaic is designed and built by Danh Tran, start to finish: the interface, the desktop app and the browser extension.</p>
+        <p><a href="https://github.com/danhtran172" target="_blank" rel="noopener">github.com/danhtran172</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Screenshots show Mosaic 1.2.3 running a sample library. Sample photos are from Unsplash, served by Lorem Picsum, by Aleksandra Boguslawska, Ales Krivec, Alexey Topolyanskiy, Anders Jildén, Andrew Coelho, Andrew Ridley, André Spieker, Angelina Odemchuk, Anna Popović, Annie Spratt, Anthony DELANOIX, Christian Joudrey, Dyaa Eldin Moustafa, Elias Carlsson, Fabio Rose, Frances Gunn, Georgia Dixon, Go Wild, Isaak Dury, James Forbes, Jared Erondu, Jay Ruzesky, Jeffrey Kam, Jerry Adney, Joseph Barrientos, Julie Geiger, Kenneth Thewissen, Kevin Young, Kholodnitskiy Maksim, Linh Nguyen, Lukas Budimaier, Marat Gilyadzinov, Marcelo Quinan, Martyn Seddon, Matthew Wiebe, May Pamintuan, Monika Majkowska, Namphuong Van, Neil Thomas, Niko Virtanen, Noel Lopez, Oleg Chursin, Orlova Maria, Paul E. Harrer, Paul Jarvis, Philippe Wuyts, Rachel Davis, Rob Bye, Rosan Harmens, Samuel Scrimshaw, Samuel Zeller, Stefan Kunze, Steve Carter, Sylwia Bartyzel, Tim Marshall, Tim de Groot, Vadim Sherbakov, Vashishtha Jogi, Verne Ho, Wojtek Witkowski, Wolfgang Lutz, Yair Hazout, Zugr and freddie marriage.</p>
+    <p>© 2026 Danh Tran. Mosaic is a Windows desktop app.</p>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const PHOTOS = [{"f":"alpine-valley","t":"Alpine Valley","g":"Mountains","w":1600,"h":1067,"c":["blue"],"a":"#616f78"},{"f":"coastal-pines","t":"Coastal Pines","g":"Ocean & Coast","w":1600,"h":1067,"c":["teal"],"a":"#4e7277"},{"f":"misty-meadow","t":"Misty Meadow","g":"Forests","w":1600,"h":1067,"c":["green","white"],"a":"#7d9588"},{"f":"dune-sea","t":"Dune Sea","g":"Deserts","w":1600,"h":1067,"c":["blue","orange"],"a":"#8e989f"},{"f":"park-between-towers","t":"Park Between Towers","g":"Cities","w":1600,"h":1067,"c":[],"a":"#8d9397"},{"f":"vulture-in-flight","t":"Vulture in Flight","g":"Wildlife","w":1600,"h":1067,"c":["orange"],"a":"#736e70"},{"f":"red-rock-canyon","t":"Red Rock Canyon","g":"Mountains","w":1600,"h":1067,"c":["orange"],"a":"#613f27"},{"f":"low-tide-rocks","t":"Low Tide Rocks","g":"Ocean & Coast","w":1600,"h":1067,"c":["orange"],"a":"#7f7872"},{"f":"woodland-path","t":"Woodland Path","g":"Forests","w":1000,"h":1500,"c":["green"],"a":"#5a7c71"},{"f":"night-dune","t":"Night Dune","g":"Deserts","w":1600,"h":1067,"c":["orange","red"],"a":"#43221e"},{"f":"castle-in-the-hills","t":"Castle in the Hills","g":"Cities","w":1600,"h":1067,"c":[],"a":"#687777"},{"f":"lioness","t":"Lioness","g":"Wildlife","w":1000,"h":1250,"c":["orange"],"a":"#4a4439"},{"f":"fjord-overlook","t":"Fjord Overlook","g":"Mountains","w":1600,"h":1067,"c":["blue"],"a":"#5e8cb0"},{"f":"pebble-shore","t":"Pebble Shore","g":"Ocean & Coast","w":1000,"h":1500,"c":["white"],"a":"#a0b3bb"},{"f":"canopy-stream","t":"Canopy Stream","g":"Forests","w":1600,"h":1067,"c":["green"],"a":"#617a47"},{"f":"footprints","t":"Footprints","g":"Deserts","w":1600,"h":1067,"c":[],"a":"#a9a097"},{"f":"downtown-golden-hour","t":"Downtown Golden Hour","g":"Cities","w":1000,"h":1500,"c":["orange","white"],"a":"#a2978e"},{"f":"walrus-colony","t":"Walrus Colony","g":"Wildlife","w":1600,"h":1067,"c":["orange","white"],"a":"#a99c8e"},{"f":"snowfield-ridge","t":"Snowfield Ridge","g":"Mountains","w":1000,"h":1500,"c":["blue"],"a":"#8795b3"},{"f":"sea-stack-reflection","t":"Sea Stack Reflection","g":"Ocean & Coast","w":1600,"h":1067,"c":["white"],"a":"#a8a8b1"},{"f":"hidden-falls","t":"Hidden Falls","g":"Forests","w":1600,"h":1067,"c":["green"],"a":"#4d5b3e"},{"f":"red-monolith","t":"Red Monolith","g":"Deserts","w":1000,"h":1400,"c":["orange","blue"],"a":"#9e856f"},{"f":"tower-spire","t":"Tower Spire","g":"Cities","w":1000,"h":1500,"c":[],"a":"#2e3a41"},{"f":"leopard-on-the-trail","t":"Leopard on the Trail","g":"Wildlife","w":1600,"h":1067,"c":["orange","yellow"],"a":"#a48b6b"},{"f":"yosemite-pines","t":"Yosemite Pines","g":"Mountains","w":1600,"h":1067,"c":["yellow","orange"],"a":"#605a4a"},{"f":"turquoise-cove","t":"Turquoise Cove","g":"Ocean & Coast","w":1600,"h":1067,"c":["teal"],"a":"#5f7a82"},{"f":"rainbow-falls","t":"Rainbow Falls","g":"Forests","w":1000,"h":1400,"c":["white"],"a":"#b5a6a0"},{"f":"knife-edge-dune","t":"Knife-edge Dune","g":"Deserts","w":1600,"h":1067,"c":["orange","blue"],"a":"#887a71"},{"f":"glass-facade","t":"Glass Facade","g":"Cities","w":1600,"h":1067,"c":["white"],"a":"#86888e"},{"f":"jellyfish","t":"Jellyfish","g":"Wildlife","w":1200,"h":1200,"c":["blue","orange"],"a":"#284f85"},{"f":"green-highlands","t":"Green Highlands","g":"Mountains","w":1600,"h":1067,"c":[],"a":"#70736e"},{"f":"black-sand-stacks","t":"Black Sand Stacks","g":"Ocean & Coast","w":1600,"h":1067,"c":["white"],"a":"#babbbd"},{"f":"pine-circle","t":"Pine Circle","g":"Forests","w":1600,"h":1067,"c":[],"a":"#433933"},{"f":"wheat-horizon","t":"Wheat Horizon","g":"Deserts","w":1600,"h":1067,"c":["blue","yellow","teal"],"a":"#618c8a"},{"f":"river-dome-at-night","t":"River Dome at Night","g":"Cities","w":1600,"h":1067,"c":[],"a":"#153130"},{"f":"black-lab","t":"Black Lab","g":"Wildlife","w":1200,"h":1200,"c":["orange"],"a":"#53493f"},{"f":"dolomites-crest","t":"Dolomites Crest","g":"Mountains","w":1600,"h":1067,"c":[],"a":"#878b90"},{"f":"whitewater","t":"Whitewater","g":"Ocean & Coast","w":1200,"h":1200,"c":["white"],"a":"#96ada8"},{"f":"fog-trail","t":"Fog Trail","g":"Forests","w":1200,"h":1200,"c":[],"a":"#5e686d"},{"f":"highland-coast","t":"Highland Coast","g":"Deserts","w":1600,"h":1067,"c":["white"],"a":"#cab8a7"},{"f":"canal-houses","t":"Canal Houses","g":"Cities","w":1600,"h":1067,"c":[],"a":"#908d7d"},{"f":"pug-in-a-blanket","t":"Pug in a Blanket","g":"Wildlife","w":1600,"h":1067,"c":["green"],"a":"#676957"},{"f":"lone-peak","t":"Lone Peak","g":"Mountains","w":1200,"h":1200,"c":[],"a":"#74878a"},{"f":"cliffside-beach","t":"Cliffside Beach","g":"Ocean & Coast","w":1600,"h":1067,"c":["white"],"a":"#999894"},{"f":"cloud-forest","t":"Cloud Forest","g":"Forests","w":1600,"h":1067,"c":[],"a":"#767676"},{"f":"snow-desert-cross","t":"Snow Desert Cross","g":"Deserts","w":1600,"h":1067,"c":[],"a":"#9d9792"},{"f":"bridge-lights","t":"Bridge Lights","g":"Cities","w":1600,"h":1067,"c":["purple"],"a":"#372844"},{"f":"grazing-dachshunds","t":"Grazing Dachshunds","g":"Wildlife","w":1600,"h":1067,"c":["green","orange"],"a":"#5a7b5a"},{"f":"winter-range","t":"Winter Range","g":"Mountains","w":1600,"h":1067,"c":["white"],"a":"#c8cdd2"},{"f":"breaking-wave","t":"Breaking Wave","g":"Ocean & Coast","w":1600,"h":1067,"c":["white"],"a":"#a5a5a4"},{"f":"aurora-over-spruce","t":"Aurora Over Spruce","g":"Forests","w":1600,"h":1067,"c":["green"],"a":"#04471d"},{"f":"railway-through-pines","t":"Railway Through Pines","g":"Deserts","w":1600,"h":1067,"c":["orange","white"],"a":"#938e83"},{"f":"skyline-bench","t":"Skyline Bench","g":"Cities","w":1600,"h":1067,"c":[],"a":"#a19599"},{"f":"pelican-pier","t":"Pelican Pier","g":"Wildlife","w":1600,"h":1067,"c":["white"],"a":"#bcc3c4"},{"f":"frosted-spruce","t":"Frosted Spruce","g":"Mountains","w":1000,"h":1400,"c":["white"],"a":"#919292"},{"f":"lagoon-storm","t":"Lagoon Storm","g":"Ocean & Coast","w":1000,"h":1400,"c":["blue","white"],"a":"#a3b2b7"},{"f":"blue-hour-treeline","t":"Blue Hour Treeline","g":"Forests","w":1600,"h":1067,"c":[],"a":"#313736"},{"f":"bridge-in-monochrome","t":"Bridge in Monochrome","g":"Cities","w":1200,"h":1200,"c":[],"a":"#616161"},{"f":"river-gorge","t":"River Gorge","g":"Mountains","w":1600,"h":1067,"c":[],"a":"#767671"},{"f":"curling-swell","t":"Curling Swell","g":"Ocean & Coast","w":1600,"h":1067,"c":["blue"],"a":"#447898"},{"f":"savanna-sunset","t":"Savanna Sunset","g":"Forests","w":1600,"h":1067,"c":["orange","yellow"],"a":"#866835"},{"f":"times-square","t":"Times Square","g":"Cities","w":1600,"h":1067,"c":[],"a":"#5f5853"},{"f":"lake-pier-at-dawn","t":"Lake Pier at Dawn","g":"Mountains","w":1600,"h":1067,"c":["blue","white"],"a":"#8894a3"},{"f":"coastal-highway-view","t":"Coastal Highway View","g":"Ocean & Coast","w":1600,"h":1067,"c":["yellow"],"a":"#7f7b6b"},{"f":"golden-grass","t":"Golden Grass","g":"Forests","w":1600,"h":1067,"c":["orange"],"a":"#8d7d60"},{"f":"looking-up","t":"Looking Up","g":"Cities","w":1000,"h":1500,"c":["white"],"a":"#b0b0b8"},{"f":"bay-skyline","t":"Bay Skyline","g":"Ocean & Coast","w":1600,"h":1067,"c":["blue","white"],"a":"#8ebfee"},{"f":"canyon-cascade","t":"Canyon Cascade","g":"Forests","w":1000,"h":1500,"c":["green"],"a":"#576961"},{"f":"pier-to-the-horizon","t":"Pier to the Horizon","g":"Ocean & Coast","w":1000,"h":1500,"c":["orange","white"],"a":"#c9b5a0"},{"f":"mirror-flats","t":"Mirror Flats","g":"Ocean & Coast","w":1600,"h":1067,"c":["orange","white"],"a":"#bfa795"},{"f":"open-water","t":"Open Water","g":"Ocean & Coast","w":1600,"h":1067,"c":["blue"],"a":"#5a6978"}];
+  const COLOURS = [
+    { key: "all", label: "Any colour" },
+    { key: "blue", label: "Blue", hex: "#3d7fd9", test: c => c.includes("blue") },
+    { key: "teal", label: "Teal and green", hex: "#3a9a7e", test: c => c.includes("teal") || c.includes("green") },
+    { key: "warm", label: "Warm", hex: "#e08a2e", test: c => c.includes("orange") || c.includes("yellow") || c.includes("red") },
+    { key: "bright", label: "Bright", hex: "#f4f4f0", test: c => c.includes("white") },
+  ];
+  const SHAPES = [
+    { key: "all", label: "All" },
+    { key: "landscape", label: "Landscape", test: r => r > 1.1 },
+    { key: "portrait", label: "Portrait", test: r => r < 0.9 },
+    { key: "square", label: "Square", test: r => r >= 0.9 && r <= 1.1 },
+  ];
+  const state = { h: 190, colour: "all", shape: "all" };
+  const grid = document.getElementById("wallGrid");
+  const GAP = 6;
+
+  const tiles = new Map();
+  for (const p of PHOTOS) {
+    const fig = document.createElement("figure");
+    fig.className = "tile"; fig.tabIndex = 0;
+    fig.style.setProperty("--tone", p.a);
+    const img = document.createElement("img");
+    img.src = "assets/photos/" + p.f + ".webp"; img.alt = p.t + ", from the " + p.g + " gallery";
+    img.loading = "lazy"; img.decoding = "async";
+    const cap = document.createElement("figcaption");
+    cap.innerHTML = "<span></span><span></span>";
+    cap.children[0].textContent = p.t + ".jpg";
+    cap.children[1].textContent = p.w + " × " + p.h;
+    fig.append(img, cap);
+    tiles.set(p, fig);
+  }
+
+  function button(container, items, key, render) {
+    container.textContent = "";
+    for (const it of items) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("aria-pressed", String(state[key] === it.key));
+      if (container.id === "swatches") {
+        b.className = "sw" + (it.key === "all" ? " all" : "");
+        if (it.hex) b.style.background = it.hex;
+        b.title = it.label; b.setAttribute("aria-label", it.label);
+      } else b.textContent = it.label;
+      b.addEventListener("click", () => { state[key] = it.key; build(); });
+      container.append(b);
+    }
+  }
+
+  function build() {
+    button(document.getElementById("swatches"), COLOURS, "colour");
+    button(document.getElementById("shapes"), SHAPES, "shape");
+    layout();
+  }
+
+  function layout() {
+    const col = COLOURS.find(c => c.key === state.colour);
+    const shp = SHAPES.find(s => s.key === state.shape);
+    const list = PHOTOS.filter(p => (!col.test || col.test(p.c)) && (!shp.test || shp.test(p.w / p.h)));
+    const W = grid.clientWidth;
+    const target = Math.min(state.h, Math.max(90, W / 2.2));
+    const rows = [];
+    let row = [], sum = 0;
+    for (const p of list) {
+      row.push(p); sum += p.w / p.h;
+      if (sum * target + GAP * (row.length - 1) >= W) {
+        rows.push({ items: row, h: (W - GAP * (row.length - 1)) / sum });
+        row = []; sum = 0;
+      }
+    }
+    if (row.length) rows.push({ items: row, h: target });
+    const frag = document.createDocumentFragment();
+    for (const r of rows) {
+      const el = document.createElement("div");
+      el.className = "row"; el.style.height = r.h.toFixed(2) + "px";
+      for (const p of r.items) {
+        const t = tiles.get(p);
+        t.style.width = (r.h * p.w / p.h).toFixed(2) + "px";
+        el.append(t);
+      }
+      frag.append(el);
+    }
+    grid.replaceChildren(frag);
+    if (!list.length) {
+      const e = document.createElement("p"); e.className = "empty";
+      e.textContent = "No sample photos match both filters. Pick another colour or shape.";
+      grid.append(e);
+    }
+    document.getElementById("count").textContent = list.length + " of " + PHOTOS.length + " photos · " + rows.length + " rows";
+  }
+
+  const range = document.getElementById("rowH");
+  range.addEventListener("input", () => {
+    state.h = +range.value;
+    document.getElementById("rowHv").textContent = range.value + " px";
+    layout();
+  });
+  let last = 0;
+  new ResizeObserver(() => { if (grid.clientWidth !== last) { last = grid.clientWidth; layout(); } }).observe(grid);
+  build();
+})();
+</script>
+</body>
+</html>
