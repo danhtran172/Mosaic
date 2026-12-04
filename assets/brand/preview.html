@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Mosaic — logo v2</title>
+<style>
+  :root { --bg: oklch(0.973 0.006 95); --fg: oklch(0.22 0.012 140); --card: oklch(0.985 0.004 95); --muted: oklch(0.52 0.012 130); --border: oklch(0.88 0.008 110 / 80%); --primary: oklch(0.52 0.062 148); }
+  .dark { --bg: oklch(0.19 0.008 240); --fg: oklch(0.95 0.004 120); --card: oklch(0.235 0.009 240); --muted: oklch(0.68 0.008 200); --border: oklch(1 0 0 / 10%); --primary: oklch(0.58 0.068 150); }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.5 Inter, system-ui, sans-serif; background: #e9e7e1; color: oklch(0.22 0.012 140); }
+  h1, h2 { font-family: "Space Grotesk", system-ui, sans-serif; letter-spacing: -0.015em; margin: 0; }
+  main { max-width: 1180px; margin: 0 auto; padding: 32px 24px 64px; display: grid; gap: 24px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .pane { background: var(--bg); color: var(--fg); border-radius: 18px; padding: 24px; border: 1px solid var(--border); }
+  .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 14px; }
+  .sizes { display: flex; align-items: end; gap: 22px; flex-wrap: wrap; }
+  .sizes img { display: block; }
+  .old { opacity: .9; }
+  .side { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; width: 240px; margin-top: 18px; }
+  .side b { font-family: "Space Grotesk", system-ui, sans-serif; font-size: 16px; }
+  .mono { color: var(--primary); width: 28px; height: 28px; }
+  .note { color: oklch(0.45 0.01 130); max-width: 760px; }
+</style>
+</head>
+<body>
+<main>
+  <div><h1>Mosaic — logo v2</h1>
+  <p class="note">Giữ bố cục cũ (đĩa tròn chia 5 mảnh, khe hở hội tụ lệch tâm) nhưng bỏ texture, bo góc mảnh theo radius của app, và lấy màu từ 5 màu theme có sẵn (green · blue · teal · pink · orange). Khe giữa các mảnh để trong suốt nên nền nào cũng hợp.</p></div>
+  <section id="rows"></section>
+</main>
+<script>
+  const variants = [
+    ["Cũ", "app-icon-old.png", true],
+    ["A · Swatch — 5 màu theme", "mosaic-swatch.svg"],
+    ["B · Muted — giảm chroma", "mosaic-muted.svg"],
+    ["C · Sage — đơn sắc theo theme mặc định", "mosaic-sage.svg"],
+    ["D · App tile (squircle, nền token)", null],
+  ];
+  const sizes = [16, 24, 32, 48, 96, 180];
+  const rows = document.getElementById("rows");
+  for (const [name, src, old] of variants) {
+    const row = document.createElement("div"); row.className = "row"; row.style.marginBottom = "16px";
+    for (const theme of ["light", "dark"]) {
+      const file = src ?? `mosaic-tile-${theme}.svg`;
+      const pane = document.createElement("div"); pane.className = "pane " + theme;
+      pane.innerHTML = `<div class="label">${name} — ${theme}</div><div class="sizes">${sizes.map(s => `<img class="${old ? "old" : ""}" src="${file}" width="${s}" height="${s}">`).join("")}</div>
+        <div class="side"><img src="${file}" width="28" height="28"><b>Mosaic</b></div>`;
+      row.appendChild(pane);
+    }
+    rows.appendChild(row);
+  }
+  // Mono glyph in theme primary
+  const row = document.createElement("div"); row.className = "row";
+  for (const theme of ["light", "dark"]) {
+    const pane = document.createElement("div"); pane.className = "pane " + theme;
+    pane.innerHTML = `<div class="label">E · Mono (currentColor = --primary) — ${theme}</div><div class="sizes" id="mono-${theme}"></div>`;
+    row.appendChild(pane);
+  }
+  rows.appendChild(row);
+  fetch("mosaic-mono.svg").then(r => r.text()).then(svg => {
+    for (const theme of ["light", "dark"]) {
+      document.getElementById("mono-" + theme).innerHTML = sizes.map(s => svg.replace("<svg ", `<svg class="m" style="color:var(--primary);width:${s}px;height:${s}px" `)).join("");
+    }
+  });
+</script>
+</body>
+</html>

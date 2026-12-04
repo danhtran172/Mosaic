@@ -697,7 +697,7 @@ export function Sidebar({
           onClick={() => onView({ kind: "all" })}
           className="flex min-w-0 flex-1 items-center gap-2 text-left focus-visible:outline-none"
         >
-          <span className="grid size-7 shrink-0 place-items-center overflow-hidden rounded-lg bg-primary/85 text-primary-foreground">
+          <span className="grid size-7 shrink-0 place-items-center overflow-hidden">
             <img src={appIcon} alt={appDisplayName} className="size-full object-cover" />
           </span>
           {!collapsed && (
